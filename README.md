@@ -28,6 +28,8 @@ Additionally, CloudFront geographic restrictions are configured to demonstrate h
 
 The solution follows a private S3 origin and CloudFront distribution architecture.
 
+![AWS Static Website Architecture](architecture/aws-static-website-architecture.png)
+
 ### Request Flow
 
 1. A visitor requests the website using the CloudFront distribution URL.
@@ -51,7 +53,8 @@ The solution follows a private S3 origin and CloudFront distribution architectur
 ### 5.1 Amazon S3 Configuration
 
 - Created an S3 bucket to store the static website files.
-- Uploaded the website's HTML, CSS and supporting assets.
+- Uploaded `index.html`, `chatbot.html`, and `staff.html` to the bucket.
+- Stored the website files in the repository's `website/` directory.
 - Kept Block Public Access enabled.
 - Configured the bucket policy to allow CloudFront to retrieve objects.
 
@@ -81,6 +84,16 @@ Configured CloudFront geographic restrictions using a blocklist.
 - Configured CloudFront to deny requests originating from the restricted location.
 - Tested access from an allowed location and a blocked geographic location.
 
+### 5.5 Website Pages
+
+The static website contains the following pages:
+
+| Page | Repository File | Purpose |
+|---|---|---|
+| Home | `website/index.html` | Main website landing page |
+| Chatbot | `website/chatbot.html` | Website chatbot interface |
+| Staff | `website/staff.html` | Staff-facing website page |
+
 ## 6. Security Implementation
 
 The project incorporates several security controls:
@@ -93,6 +106,12 @@ The project incorporates several security controls:
 | Least-privilege access | Bucket policy scoped to the CloudFront distribution |
 | Secure transport | HTTPS for viewer connections |
 | Geographic access control | CloudFront geographic restrictions |
+
+### Credential Review
+
+The uploaded website files were scanned for embedded API keys and secrets. No hard-coded API keys or secret credentials were found.
+
+Authentication tokens are read from browser storage and submitted at runtime through the application's API requests. These tokens are not embedded in the repository's source files and should be issued and managed by the backend authentication service.
 
 ## 7. Testing and Validation
 
@@ -166,15 +185,21 @@ Future enhancements could include:
 ```text
 .
 ├── README.md
-└── screenshots/
-    ├── Successful access through cloudfront.png
-    ├── S3 Contents.png
-    ├── CloudFront Overview.png
-    ├── CDN Config details.png
-    ├── Bucket policy config.png
-    ├── Deny list.png
-    ├── Denied direct s3 access.png
-    └── Error restriction.png
+├── architecture/
+│   └── aws-static-website-architecture.png
+├── screenshots/
+│   ├── Successful access through cloudfront.png
+│   ├── S3 Contents.png
+│   ├── CloudFront Overview.png
+│   ├── CDN Config details.png
+│   ├── Bucket policy config.png
+│   ├── Deny list.png
+│   ├── Denied direct s3 access.png
+│   └── Error restriction.png
+└── website/
+    ├── index.html
+    ├── chatbot.html
+    └── staff.html
 ```
 
 ## 11. Deployment Considerations

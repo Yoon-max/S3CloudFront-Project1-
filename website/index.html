@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostelGuard — Secure Complaint Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════════
+     DESIGN SYSTEM — Industrial-Secure Aesthetic
+     Dark navy base + acid amber accents + mono type
+  ═══════════════════════════════════════════════ */
+  :root {
+    --ink:       #0a0e1a;
+    --navy:      #0f1629;
+    --panel:     #141c30;
+    --panel2:    #1a2540;
+    --border:    #1f2d48;
+    --border2:   #263555;
+    --amber:     #f5a623;
+    --amber2:    #ffc84a;
+    --amber-dim: #f5a62322;
+    --teal:      #00d4b4;
+    --teal-dim:  #00d4b411;
+    --red:       #ff4757;
+    --red-dim:   #ff475715;
+    --green:     #2ed573;
+    --muted:     #4a5c7a;
+    --mid:       #7a8faa;
+    --text:      #c8d8ee;
+    --bright:    #e8f0fa;
+    --white:     #ffffff;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'Crimson Pro', serif;
+    --radius:    6px;
+    --radius2:   12px;
+    --shadow:    0 4px 24px rgba(0,0,0,0.4);
+    --glow:      0 0 20px rgba(245,166,35,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise grain overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--bright);
+    cursor: pointer;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .nav-brand span { color: var(--amber); }
+  .brand-icon {
+    width: 32px; height: 32px;
+    background: var(--amber);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-btn {
+    background: none; border: none;
+    padding: 6px 14px; border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--mid);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--panel); }
+  .nav-btn.active { color: var(--amber); background: var(--amber-dim); }
+  .nav-btn.primary {
+    background: var(--amber);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .nav-btn.primary:hover { background: var(--amber2); }
+
+  /* ── SHARED LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+  .page-header {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+  .page-header .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.75rem;
+  }
+  .page-header h1 {
+    font-family: var(--font-head);
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .page-header p {
+    color: var(--mid);
+    margin-top: 0.5rem;
+    font-size: 1.05rem;
+    font-style: italic;
+  }
+
+  /* ── CARDS & PANELS ── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── FORMS ── */
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 0.5rem;
+  }
+  .form-group label .required { color: var(--amber); margin-left: 2px; }
+  .form-control {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text);
+    transition: all 0.2s;
+    outline: none;
+  }
+  .form-control:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px var(--amber-dim);
+  }
+  .form-control::placeholder { color: var(--muted); font-style: italic; }
+  select.form-control option { background: var(--panel); }
+  textarea.form-control { resize: vertical; min-height: 120px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 0.7rem 1.4rem;
+    border-radius: var(--radius);
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--amber);
+    color: var(--ink);
+  }
+  .btn-primary:hover { background: var(--amber2); transform: translateY(-1px); box-shadow: var(--glow); }
+  .btn-secondary {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+  .btn-danger {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid var(--red);
+  }
+  .btn-danger:hover { background: var(--red); color: white; }
+  .btn-ghost { background: none; color: var(--mid); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.75rem; }
+  .btn-teal { background: var(--teal-dim); color: var(--teal); border: 1px solid var(--teal); }
+  .btn-teal:hover { background: var(--teal); color: var(--ink); }
+
+  /* ── STATUS BADGES ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
+  .badge-pending { background: rgba(245,166,35,0.1); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-pending::before { background: var(--amber); }
+  .badge-assigned { background: rgba(0,212,180,0.08); color: var(--teal); border: 1px solid rgba(0,212,180,0.25); }
+  .badge-assigned::before { background: var(--teal); }
+  .badge-investigating { background: rgba(150,100,255,0.1); color: #b07aff; border: 1px solid rgba(150,100,255,0.3); }
+  .badge-investigating::before { background: #b07aff; }
+  .badge-resolved { background: rgba(46,213,115,0.08); color: var(--green); border: 1px solid rgba(46,213,115,0.25); }
+  .badge-resolved::before { background: var(--green); }
+  .badge-closed { background: rgba(74,92,122,0.2); color: var(--muted); border: 1px solid var(--border2); }
+  .badge-closed::before { background: var(--muted); }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius2); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--panel2); }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.8rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--panel2); }
+  tbody td {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .mono { font-family: var(--font-mono); font-size: 0.78rem; color: var(--mid); }
+
+  /* ── ALERTS ── */
+  .alert {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    border-left: 3px solid;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .alert-success { background: rgba(46,213,115,0.06); border-color: var(--green); color: var(--green); }
+  .alert-warning { background: var(--amber-dim); border-color: var(--amber); color: var(--amber2); }
+  .alert-danger { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+  .alert-info { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius2);
+    padding: 2rem;
+    width: 100%; max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    transform: translateY(16px);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .modal-header h2 {
+    font-family: var(--font-head);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -0.02em;
+  }
+  .modal-close {
+    background: none; border: none;
+    color: var(--muted); font-size: 1.2rem;
+    cursor: pointer; padding: 4px;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  /* ── STATS GRID ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    padding: 1.25rem 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    transform: translate(30px,-30px);
+  }
+  .stat-card.amber::after { background: radial-gradient(circle, var(--amber-dim) 0%, transparent 70%); }
+  .stat-card.teal::after  { background: radial-gradient(circle, var(--teal-dim) 0%, transparent 70%); }
+  .stat-card.green::after { background: radial-gradient(circle, rgba(46,213,115,0.08) 0%, transparent 70%); }
+  .stat-card.red::after   { background: radial-gradient(circle, var(--red-dim) 0%, transparent 70%); }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .stat-value {
+    font-family: var(--font-head);
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .stat-card.amber .stat-value { color: var(--amber); }
+  .stat-card.teal  .stat-value { color: var(--teal); }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.red   .stat-value { color: var(--red); }
+  .stat-sub { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+  /* ── CHART BARS ── */
+  .chart-bar-group { display: flex; flex-direction: column; gap: 0.75rem; }
+  .chart-row { display: flex; align-items: center; gap: 1rem; }
+  .chart-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--mid); min-width: 120px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .chart-track { flex: 1; height: 8px; background: var(--panel2); border-radius: 100px; overflow: hidden; }
+  .chart-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+  .chart-val { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); min-width: 28px; text-align: right; }
+  .month-bar { flex: 1; background: var(--amber); border-radius: 3px 3px 0 0; min-height: 2px; transition: height 0.8s cubic-bezier(0.4,0,0.2,1); opacity: 0.85; }
+  .month-bar:hover { opacity: 1; background: var(--amber2); }
+
+  /* ── FILE UPLOAD ── */
+  .file-drop {
+    border: 2px dashed var(--border2);
+    border-radius: var(--radius2);
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .file-drop:hover, .file-drop.dragover {
+    border-color: var(--amber);
+    background: var(--amber-dim);
+  }
+  .file-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .file-drop .drop-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .file-drop p { color: var(--muted); font-size: 0.85rem; }
+  .file-drop strong { color: var(--amber); font-family: var(--font-head); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before {
+    content: ''; position: absolute;
+    left: 7px; top: 0; bottom: 0;
+    width: 1px; background: var(--border2);
+  }
+  .timeline-item { position: relative; margin-bottom: 1.5rem; }
+  .timeline-dot {
+    position: absolute; left: -1.5rem; top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: var(--panel);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .timeline-dot.active { border-color: var(--amber); background: var(--amber-dim); }
+  .timeline-dot.done   { border-color: var(--green); background: rgba(46,213,115,0.15); }
+  .timeline-date {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .timeline-text { font-size: 0.9rem; color: var(--text); margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+  .tab-btn {
+    background: none; border: none;
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── SEARCH / FILTER BAR ── */
+  .filter-bar {
+    display: flex; gap: 0.75rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    align-items: center;
+  }
+  .filter-bar .form-control { max-width: 220px; padding: 0.55rem 0.9rem; font-size: 0.85rem; }
+  .filter-bar .btn { padding: 0.55rem 1rem; }
+
+  /* ── COMPLAINT ID BOX ── */
+  .id-box {
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: var(--radius2);
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .id-box .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+  .id-code {
+    font-family: var(--font-mono);
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: var(--amber2);
+    letter-spacing: 0.15em;
+    word-break: break-all;
+  }
+  .id-box p { color: var(--mid); font-size: 0.85rem; margin-top: 0.5rem; font-style: italic; }
+
+  /* ── LANDING PAGE ── */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex; align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(245,166,35,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 30%, rgba(0,212,180,0.03) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.2;
+    mask-image: radial-gradient(ellipse 80% 80% at center, black, transparent);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 680px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.5rem;
+  }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 em { color: var(--amber); font-style: normal; }
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--mid);
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-features {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    margin-top: 4rem;
+  }
+  .feature-chip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; color: var(--mid);
+  }
+  .feature-chip .fi { color: var(--amber); font-size: 1rem; }
+
+  /* ── ADMIN LOGIN ── */
+  .login-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+  }
+  .login-card {
+    background: var(--panel);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius2);
+    padding: 2.5rem;
+    width: 100%; max-width: 420px;
+    box-shadow: var(--shadow);
+  }
+  .login-logo { text-align: center; margin-bottom: 2rem; }
+  .login-icon {
+    width: 56px; height: 56px;
+    background: var(--amber);
+    border-radius: 12px;
+    margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .login-logo h2 {
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -0.02em;
+  }
+  .login-logo p { color: var(--muted); font-size: 0.85rem; }
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 1.5rem 0;
+    position: relative;
+  }
+  .divider span {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--panel);
+    padding: 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .security-note {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--teal-dim);
+    border: 1px solid rgba(0,212,180,0.2);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--teal);
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-features { grid-template-columns: 1fr; }
+    .filter-bar .form-control { max-width: 100%; }
+    nav { padding: 0 1rem; }
+    .container { padding: 0 1rem; }
+    .hero h1 { font-size: 2.2rem; }
+    .nav-links .nav-btn span { display: none; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  .page.active { animation: fadeIn 0.3s ease; }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to   { background-position:  200% 0; }
+  }
+  .loading {
+    background: linear-gradient(90deg, var(--panel) 25%, var(--panel2) 50%, var(--panel) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius);
+    height: 1em;
+  }
+
+  /* ── SIDEBAR LAYOUT (admin) ── */
+  .admin-layout { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky; top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+  .sidebar-section { padding: 0 0.75rem; margin-bottom: 1.5rem; }
+  .sidebar-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none; background: none;
+    width: 100%; text-align: left;
+    text-transform: uppercase;
+  }
+  .sidebar-item:hover { background: var(--panel2); color: var(--text); }
+  .sidebar-item.active { background: var(--amber-dim); color: var(--amber); }
+  .sidebar-item .si { width: 16px; text-align: center; }
+  .admin-main { flex: 1; padding: 2rem; min-width: 0; }
+
+  /* encrypt/decrypt visual */
+  .enc-field {
+    position: relative;
+  }
+  .enc-badge {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-mono); font-size: 0.58rem;
+    background: var(--teal-dim); color: var(--teal);
+    border: 1px solid rgba(0,212,180,0.25);
+    border-radius: 4px;
+    padding: 1px 5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  /* progress bar */
+  .progress { height: 4px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--amber); border-radius: 100px; transition: width 0.5s; }
+
+  /* notification dot */
+  .notif {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px;
+    background: var(--red);
+    color: white;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  /* two-column form layout */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* analytics chart columns */
+  .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+  @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+  /* floating tag */
+  .chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .chip-kitchen { background: rgba(255,100,70,0.12); color: #ff6446; }
+  .chip-infra   { background: rgba(100,150,255,0.12); color: #6496ff; }
+  .chip-hygiene { background: rgba(255,200,50,0.12); color: #ffc832; }
+  .chip-security{ background: rgba(200,100,255,0.12); color: #c864ff; }
+  .chip-other   { background: rgba(100,150,100,0.12); color: #64aa64; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-brand" onclick="showPage('home')">
+    <div class="brand-icon">🛡</div>
+    Hostel<span>Guard</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nav-home" onclick="showPage('home')"><span>Home</span></button>
+    <button class="nav-btn" id="nav-submit" onclick="goToChatbot()"><span>Submit</span></button>
+    <button class="nav-btn" id="nav-track" onclick="showPage('track')"><span>Track</span></button>
+    <button class="nav-btn primary" id="nav-admin" onclick="showPage('login')"><span>Sign In</span></button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: HOME / LANDING
+══════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-tag">Anonymous · Secure · Transparent</div>
+        <h1>Report hostel<br>issues <em>without</em><br>fear.</h1>
+        <p>Submit complaints about kitchen services, facilities, and hostel conditions anonymously. Every complaint is encrypted, tracked, and resolved by administration.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showPage('submit')" style="padding:.9rem 2rem;font-size:1rem;">
+              📝 Submit Complaint
+          </button>
+          <button class="btn btn-secondary" onclick="goToChatbot()" style="padding:.9rem 2rem;font-size:1rem;">
+              🤖 AI Assistant
+          </button>
+          <button class="btn btn-secondary" onclick="showPage('track')" style="padding:.9rem 2rem;font-size:1rem;">
+            🔍 Track Status
+          </button>
+        </div>
+        <div class="hero-features">
+          <div class="feature-chip"><span class="fi">🔒</span> AES-256 Encrypted</div>
+          <div class="feature-chip"><span class="fi">👤</span> Full Anonymity</div>
+          <div class="feature-chip"><span class="fi">📊</span> Real-Time Tracking</div>
+          <div class="feature-chip"><span class="fi">📎</span> Evidence Upload</div>
+          <div class="feature-chip"><span class="fi">⚡</span> Fast Resolution</div>
+          <div class="feature-chip"><span class="fi">📜</span> Audit Logged</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: SUBMIT COMPLAINT
+══════════════════════════════════════════════ -->
+<div class="page" id="page-submit">
+  <div class="container">
+    <div class="page-header">
+      <div class="eyebrow">// anonymous complaint submission</div>
+      <h1>Submit a Complaint</h1>
+      <p>Your identity is never stored. All complaint data is encrypted before saving.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:2rem;align-items:start;">
+      <!-- FORM -->
+      <div>
+        <div id="submit-success" style="display:none;">
+          <div class="alert alert-success" style="margin-bottom:1.5rem;">
+            ✅ Complaint submitted successfully. Save your complaint ID below!
+          </div>
+          <div class="id-box" style="margin-bottom:2rem;">
+            <div class="eyebrow">Your Complaint ID</div>
+            <div class="id-code" id="generated-id">—</div>
+            <div class="eyebrow" style="margin-top:1rem;">Your Access PIN</div>
+            <div class="id-code" id="generated-pin" style="color:var(--teal);">—</div>
+            <p>Use your ID and PIN to track your complaint and chat with staff safely.</p>
+            <button class="btn btn-secondary" style="margin-top:1rem;" onclick="copyId(this)">📋 Copy ID & PIN</button>
+          </div>
+          <button class="btn btn-primary" onclick="resetSubmit()">Submit Another</button>
+        </div>
+
+        <div id="submit-form">
+          <!-- Step indicator -->
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;">
+            <div class="step-ind active" id="step1-ind" style="display:flex;align-items:center;gap:6px;">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--amber);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;">1</div>
+              <span style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);">Details</span>
+            </div>
+            <div style="height:1px;flex:1;background:var(--border);"></div>
+            <div style="display:flex;align-items:center;gap:6px;" id="step2-ind">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--border2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;" id="step2-circle">2</div>
+              <span style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);" id="step2-label">Evidence</span>
+            </div>
+            <div style="height:1px;flex:1;background:var(--border);"></div>
+            <div style="display:flex;align-items:center;gap:6px;" id="step3-ind">
+              <div style="width:24px;height:24px;border-radius:50%;background:var(--border2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;" id="step3-circle">3</div>
+              <span style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);" id="step3-label">Review</span>
+            </div>
+          </div>
+
+          <!-- Step 1: Complaint Details -->
+          <div id="step-1">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Category <span class="required">*</span></label>
+                <select class="form-control" id="complaint-category">
+                  <option value="">Select a category…</option>
+                  <option value="kitchen">🍽 Kitchen / Food Services</option>
+                  <option value="infra">🏗 Infrastructure / Facilities</option>
+                  <option value="hygiene">🧹 Hygiene / Sanitation</option>
+                  <option value="security">🔐 Security</option>
+                  <option value="other">📌 Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Hostel Block <span class="required">*</span></label>
+                <select class="form-control" id="complaint-block">
+                  <option value="">Select block…</option>
+                  <option>Block A</option>
+                  <option>Block B</option>
+                  <option>Block C</option>
+                  <option>Block D</option>
+                  <option>Block E (Postgraduate)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Complaint Title <span class="required">*</span></label>
+              <input class="form-control" type="text" id="complaint-title" placeholder="Brief title summarising the issue…" maxlength="100">
+            </div>
+            <div class="form-group">
+              <label>Description <span class="required">*</span></label>
+              <div class="enc-field">
+                <textarea class="form-control" id="complaint-desc" style="padding-right:5.5rem;" placeholder="Describe the complaint in detail. Include dates, times, and locations where relevant. This field will be encrypted." rows="6"></textarea>
+                <span class="enc-badge" style="top:16px;transform:none;">🔒 AES-256</span>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+                <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);" id="char-count">0 / 1000</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Urgency Level</label>
+              <div style="display:flex;gap:0.75rem;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--text);font-size:0.9rem;">
+                  <input type="radio" name="urgency" value="low" style="accent-color:var(--amber);"> Low
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--text);font-size:0.9rem;">
+                  <input type="radio" name="urgency" value="medium" checked style="accent-color:var(--amber);"> Medium
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--text);font-size:0.9rem;">
+                  <input type="radio" name="urgency" value="high" style="accent-color:var(--amber);"> High
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-body);text-transform:none;letter-spacing:0;color:var(--text);font-size:0.9rem;">
+                  <input type="radio" name="urgency" value="critical" style="accent-color:var(--red);"> 🔴 Critical
+                </label>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="goStep(2)">Continue → Evidence</button>
+          </div>
+
+          <!-- Step 2: Evidence Upload -->
+          <div id="step-2" style="display:none;">
+            <div class="form-group">
+              <label>Upload Evidence <em style="font-style:normal;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;">(optional)</em></label>
+              <div class="file-drop" id="file-drop" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                <input type="file" id="file-input" multiple accept="image/*,.pdf,.doc,.docx" onchange="handleFiles(event)">
+                <div class="drop-icon">📎</div>
+                <p><strong>Click to upload</strong> or drag & drop here</p>
+                <p style="margin-top:4px;font-size:0.75rem;">Images, PDF, DOC — max 5MB each</p>
+              </div>
+              <div id="file-list" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.5rem;"></div>
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+              <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+              <button class="btn btn-primary" onclick="goStep(3)">Continue → Review</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Review & Submit -->
+          <div id="step-3" style="display:none;">
+            <div class="card" style="margin-bottom:1.5rem;">
+              <div class="card-title">Review Your Complaint</div>
+              <div id="review-content"></div>
+            </div>
+            <div class="alert alert-info" style="font-size:0.85rem;font-family:var(--font-mono);">
+              🔒 Your complaint will be encrypted with AES-256 before storage. No personal identifying information is collected.
+            </div>
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+              <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+              <button class="btn btn-primary" onclick="submitComplaint()" style="padding:.75rem 2rem;">
+                🛡 Submit Securely
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR INFO -->
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card">
+          <div class="card-title">🔒 Privacy Guarantee</div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.85rem;color:var(--mid);">
+            <p>✓ No registration required</p>
+            <p>✓ No IP addresses stored</p>
+            <p>✓ Description encrypted at rest</p>
+            <p>✓ Files scanned & encrypted</p>
+            <p>✓ Only you know your complaint ID</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Processing SLA</div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:0.8rem;color:var(--mid);">Kitchen / Food</span>
+                <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--amber);">24h</span>
+              </div>
+              <div class="progress"><div class="progress-fill" style="width:90%;background:var(--amber);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:0.8rem;color:var(--mid);">Infrastructure</span>
+                <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--teal);">72h</span>
+              </div>
+              <div class="progress"><div class="progress-fill" style="width:60%;background:var(--teal);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:0.8rem;color:var(--mid);">Security</span>
+                <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--red);">2h</span>
+              </div>
+              <div class="progress"><div class="progress-fill" style="width:95%;background:var(--red);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: TRACK COMPLAINT
+══════════════════════════════════════════════ -->
+<div class="page" id="page-track">
+  <div class="container">
+    <div class="page-header">
+      <div class="eyebrow">// complaint tracking portal</div>
+      <h1>Track Your Complaint</h1>
+      <p>Enter your unique complaint ID to view its current status and investigation updates.</p>
+    </div>
+
+    <div style="max-width:560px;margin:0 auto;">
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Complaint ID <span class="required">*</span></label>
+          <div style="display:flex;gap:0.75rem;">
+            <input class="form-control" type="text" id="track-id" placeholder="HG-XXXXXXXX" style="font-family:var(--font-mono);letter-spacing:0.1em;flex:1;">
+            <input class="form-control" type="password" id="track-pin" placeholder="PIN (Optional)" style="font-family:var(--font-mono);letter-spacing:0.1em;width:140px;">
+            <button class="btn btn-primary" onclick="trackComplaint()">Search</button>
+          </div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--muted);font-style:italic;">Your ID was provided when you submitted your complaint. It starts with HG-.</p>
+      </div>
+
+      <!-- Track Result -->
+      <div id="track-result" style="display:none;">
+        <!-- Status Timeline -->
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Complaint ID</div>
+              <div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--amber2);" id="tr-id"></div>
+            </div>
+            <span class="badge badge-investigating" id="tr-status">Investigating</span>
+          </div>
+          <div id="track-feedback" style="display:none;"></div>
+          <!-- Progress Steps -->
+          <div id="track-timeline" style="display:flex;align-items:center;margin-bottom:1.5rem;gap:0;">
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:1rem;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-size:0.82rem;">
+              <div><span style="color:var(--muted);">Category: </span><span class="chip chip-kitchen" id="tr-category">Kitchen</span></div>
+              <div><span style="color:var(--muted);">Block: </span><span id="tr-block" style="color:var(--text);">Block B</span></div>
+              <div><span style="color:var(--muted);">Submitted: </span><span id="tr-date" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--mid);">2025-06-12</span></div>
+              <div><span style="color:var(--muted);">Urgency: </span><span id="tr-urgency" style="color:var(--amber);">High</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline updates -->
+        <div class="card">
+          <div class="card-title">Investigation Activity</div>
+          <div class="timeline" id="investigation-activity">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <div id="track-not-found" style="display:none;">
+        <div class="alert alert-danger">❌ No complaint found with that ID. Please check and try again.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: ADMIN LOGIN
+══════════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-icon">🔐</div>
+        <h2>HostelGuard Sign In</h2>
+        <p>Admin or Staff — enter your credentials below</p>
+      </div>
+      <div class="security-note">
+        🔒 SHA-256 hashed · TLS encrypted · Session-limited
+      </div>
+      <div id="login-error" style="display:none;" class="alert alert-danger"></div>
+      <div class="form-group">
+        <label>Username / Email</label>
+        <input class="form-control" type="text" id="login-user" placeholder="admin or staff@hostel.ac">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div style="position:relative;">
+          <input class="form-control" type="password" id="login-pass" placeholder="••••••••••" style="padding-right:3rem;">
+          <button onclick="togglePass()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;" id="pass-eye">👁</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem;color:var(--mid);">
+          <input type="checkbox" style="accent-color:var(--amber);"> Remember device (24h)
+        </label>
+        <a href="#" style="font-size:0.78rem;color:var(--amber);font-family:var(--font-mono);">Forgot?</a>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:.9rem;margin-bottom:1rem;" onclick="adminLogin()">
+        🔐 Sign In
+      </button>
+      <div style="text-align:center;">
+        <a href="#" onclick="showPage('home')" style="font-size:0.85rem;color:var(--mid);text-decoration:none;font-family:var(--font-mono);transition:color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--mid)'">
+          ← Back to Home Page
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: ADMIN DASHBOARD
+══════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div style="padding:0.5rem 0.75rem;margin-bottom:0.75rem;">
+          <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--amber);letter-spacing:0.08em;text-transform:uppercase;">Logged in as</div>
+          <div style="font-family:var(--font-head);font-size:0.85rem;color:var(--text);font-weight:700;margin-top:2px;">Admin User</div>
+        </div>
+      </div>
+      <div class="sidebar-label">Management</div>
+      <div class="sidebar-section">
+        <button class="sidebar-item active" onclick="showTab('complaints')" id="si-complaints">
+          <span class="si">📋</span> Complaints <span class="notif" id="notif-count">4</span>
+        </button>
+        <button class="sidebar-item" onclick="showTab('analytics')" id="si-analytics">
+          <span class="si">📊</span> Analytics
+        </button>
+        <button class="sidebar-item" onclick="showTab('staff')" id="si-staff">
+          <span class="si">👥</span> Staff
+        </button>
+        <button class="sidebar-item" onclick="showTab('departments')" id="si-departments">
+          <span class="si">🏢</span> Departments
+        </button>
+      </div>
+      <div class="sidebar-label">System</div>
+      <div class="sidebar-section">
+        <button class="sidebar-item" onclick="showTab('audit')" id="si-audit">
+          <span class="si">📜</span> Audit Log
+        </button>
+        <button class="sidebar-item" onclick="showTab('settings')" id="si-settings">
+          <span class="si">⚙️</span> Settings
+        </button>
+        <button class="sidebar-item" onclick="adminLogout()" style="margin-top:1rem;">
+          <span class="si">↩</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+      <!-- ─── TAB: COMPLAINTS ─── -->
+      <div class="tab-panel active" id="tab-complaints">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div>
+            <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--bright);letter-spacing:-0.02em;">Complaints</h2>
+            <p style="color:var(--muted);font-size:0.85rem;margin-top:2px;font-style:italic;">All submitted complaints — sorted by latest</p>
+          </div>
+        </div>
+        <div class="stats-grid" id="main-stats-grid">
+          <div class="stat-card amber"><div class="stat-label">Total</div><div class="stat-value" id="main-stat-total">—</div><div class="stat-sub" id="main-stat-week">— this week</div></div>
+          <div class="stat-card red"><div class="stat-label">Pending</div><div class="stat-value" id="main-stat-pending">—</div><div class="stat-sub">Needs review</div></div>
+          <div class="stat-card teal"><div class="stat-label">In Progress</div><div class="stat-value" id="main-stat-progress">—</div><div class="stat-sub">Assigned/Investigating</div></div>
+          <div class="stat-card green"><div class="stat-label">Resolved</div><div class="stat-value" id="main-stat-resolved">—</div><div class="stat-sub" id="main-stat-avg">Avg. — days</div></div>
+        </div>
+        <div class="filter-bar">
+          <input class="form-control" type="text" id="search-input" placeholder="🔍 Search ID or keyword…" oninput="applyFilters()">
+          <select class="form-control" id="filter-status" onchange="applyFilters()">
+              <option value="">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="assigned">Assigned</option>
+              <option value="investigating">Investigating</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+          </select>
+          <select class="form-control" id="filter-category" onchange="applyFilters()">
+              <option value="">All Categories</option>
+              <option value="kitchen">Kitchen</option>
+              <option value="infra">Infrastructure</option>
+              <option value="hygiene">Hygiene</option>
+              <option value="security">Security</option>
+              <option value="other">Other</option>
+          </select>
+          <select class="form-control" id="filter-block" onchange="applyFilters()">
+              <option value="">All Blocks</option>
+              <option value="Block A">Block A</option>
+              <option value="Block B">Block B</option>
+              <option value="Block C">Block C</option>
+              <option value="Block D">Block D</option>
+              <option value="Block E">Block E</option>
+          </select>
+          <select class="form-control" id="filter-time" onchange="applyFilters()">
+              <option value="">All Time</option>
+              <option value="24h">Past 24 Hours</option>
+              <option value="7d">Past 7 Days</option>
+              <option value="30d">Past 30 Days</option>
+          </select>
+          <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+        </div>
+        <div class="table-wrap">
+          <table id="complaints-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Category</th><th>Block</th><th>Title</th>
+                <th>Urgency</th><th>Status</th><th>Submitted</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="complaints-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── TAB: ANALYTICS ─── -->
+      <div class="tab-panel" id="tab-analytics">
+        <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--bright);letter-spacing:-0.02em;margin-bottom:0.25rem;">Analytics</h2>
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem;font-style:italic;">Complaint trends and resolution metrics</p>
+        <div class="stats-grid" style="margin-bottom:2rem;">
+          <div class="stat-card amber"><div class="stat-label">Avg Resolution</div><div class="stat-value" id="ana-stat-avg">—<span style="font-size:1rem;"> days</span></div></div>
+          <div class="stat-card teal"><div class="stat-label">Resolution Rate</div><div class="stat-value" id="ana-stat-rate">—<span style="font-size:1rem;">%</span></div></div>
+          <div class="stat-card green"><div class="stat-label">New This Month</div><div class="stat-value" id="ana-stat-month">—</div></div>
+          <div class="stat-card red"><div class="stat-label">Critical / Open</div><div class="stat-value" id="ana-stat-critical">—</div></div>
+        </div>
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-title">📊 Complaints by Category</div>
+            <div class="chart-bar-group" id="chart-category"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">🏢 Complaints by Block</div>
+            <div class="chart-bar-group" id="chart-block"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📅 Monthly Trend (12 Months)</div>
+            <div style="display:flex;align-items:flex-end;gap:6px;height:100px;padding-top:1rem;" id="chart-trend-bars"></div>
+            <div style="display:flex;gap:6px;margin-top:6px;" id="chart-trend-labels"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">⏱ Status Distribution</div>
+            <div style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div style="display:flex;align-items:center;gap:1rem;">
+                <span class="badge badge-pending">Pending</span>
+                <div class="chart-track" style="flex:1;"><div class="chart-fill" style="width:9%;background:var(--amber);"></div></div>
+                <span class="chart-val">4</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:1rem;">
+                <span class="badge badge-assigned">Assigned</span>
+                <div class="chart-track" style="flex:1;"><div class="chart-fill" style="width:15%;background:var(--teal);"></div></div>
+                <span class="chart-val">7</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:1rem;">
+                <span class="badge badge-investigating">Investigating</span>
+                <div class="chart-track" style="flex:1;"><div class="chart-fill" style="width:11%;background:#b07aff;"></div></div>
+                <span class="chart-val">5</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:1rem;">
+                <span class="badge badge-resolved">Resolved</span>
+                <div class="chart-track" style="flex:1;"><div class="chart-fill" style="width:66%;background:var(--green);"></div></div>
+                <span class="chart-val">31</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── TAB: STAFF ─── -->
+      <div class="tab-panel" id="tab-staff">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div>
+            <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--bright);letter-spacing:-0.02em;">Staff</h2>
+            <p style="color:var(--muted);font-size:0.85rem;font-style:italic;">Investigation and management staff</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-staff')">+ Add Staff</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Email</th><th>Active Cases</th><th>Actions</th></tr></thead>
+            <tbody id="staff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── TAB: DEPARTMENTS ─── -->
+      <div class="tab-panel" id="tab-departments">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div>
+            <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--bright);letter-spacing:-0.02em;">Departments</h2>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-dept')">+ Add Department</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;" id="dept-grid"></div>
+      </div>
+
+      <!-- ─── TAB: AUDIT LOG ─── -->
+      <div class="tab-panel" id="tab-audit">
+        <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--bright);letter-spacing:-0.02em;margin-bottom:1.5rem;">Audit Log</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>IP</th><th>Result</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── TAB: SETTINGS ─── -->
+      <div class="tab-panel" id="tab-settings">
+        <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--bright);letter-spacing:-0.02em;margin-bottom:1.5rem;">Settings</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+          <div class="card">
+            <div class="card-title">🔐 Change Password</div>
+            <div class="form-group"><label>Current Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+            <div class="form-group"><label>New Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+            <div class="form-group"><label>Confirm New Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+            <button class="btn btn-primary btn-sm">Update Password</button>
+          </div>
+          <div class="card">
+            <div class="card-title">🔔 Notifications</div>
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                <span style="font-size:0.9rem;color:var(--text);">New complaint alerts</span>
+                <input type="checkbox" checked style="accent-color:var(--amber);width:16px;height:16px;">
+              </label>
+              <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                <span style="font-size:0.9rem;color:var(--text);">Critical urgency alerts</span>
+                <input type="checkbox" checked style="accent-color:var(--amber);width:16px;height:16px;">
+              </label>
+              <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                <span style="font-size:0.9rem;color:var(--text);">Weekly digest email</span>
+                <input type="checkbox" style="accent-color:var(--amber);width:16px;height:16px;">
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🛡 Security</div>
+            <div style="font-size:0.85rem;color:var(--mid);display:flex;flex-direction:column;gap:0.5rem;">
+              <div style="display:flex;justify-content:space-between;"><span>Encryption</span><span style="color:var(--green);font-family:var(--font-mono);">AES-256 ✓</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Password Hash</span><span style="color:var(--green);font-family:var(--font-mono);">SHA-256 ✓</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Session Timeout</span><span style="color:var(--amber);font-family:var(--font-mono);">2h</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Last Login</span><span style="color:var(--mid);font-family:var(--font-mono);font-size:0.72rem;">Today 09:12</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════ -->
+
+<!-- Complaint Detail Modal -->
+<div class="modal-overlay" id="modal-complaint">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Complaint Details</h2>
+      <button class="modal-close" onclick="closeModal('modal-complaint')">✕</button>
+    </div>
+    <div id="modal-complaint-body"></div>
+  </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="modal-add-staff">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Staff Member</h2>
+      <button class="modal-close" onclick="closeModal('modal-add-staff')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input class="form-control" type="text" id="add-staff-fname" placeholder="John"></div>
+      <div class="form-group"><label>Last Name</label><input class="form-control" type="text" id="add-staff-lname" placeholder="Doe"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input class="form-control" type="email" id="add-staff-email" placeholder="j.doe@hostel.ac"></div>
+    <div class="form-group">
+      <label>Role</label>
+      <select class="form-control" id="add-staff-role">
+        <option value="investigator">Investigator</option>
+        <option value="supervisor">Supervisor</option>
+        <option value="technician">Technician</option>
+        <option value="manager">Manager</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Department</label>
+      <select class="form-control" id="add-staff-dept">
+        <!-- Will be populated dynamically -->
+      </select>
+    </div>
+    <div class="form-group"><label>Password</label><input class="form-control" type="password" id="add-staff-pass" placeholder="Min 8 characters"></div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn btn-primary" onclick="doAddStaff()">Add Staff Member</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-staff')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal-overlay" id="modal-edit-staff">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Edit Staff Member</h2>
+      <button class="modal-close" onclick="closeModal('modal-edit-staff')">✕</button>
+    </div>
+    <input type="hidden" id="edit-staff-id">
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input class="form-control" type="text" id="edit-staff-fname"></div>
+      <div class="form-group"><label>Last Name</label><input class="form-control" type="text" id="edit-staff-lname"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input class="form-control" type="email" id="edit-staff-email"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Role</label>
+        <select class="form-control" id="edit-staff-role">
+          <option value="investigator">Investigator</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="technician">Technician</option>
+          <option value="manager">Manager</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select class="form-control" id="edit-staff-active">
+          <option value="1">Active</option>
+          <option value="0">Inactive / Deactivated</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Department</label>
+      <select class="form-control" id="edit-staff-dept">
+        <!-- Will be populated dynamically -->
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Password (New)</label>
+      <input class="form-control" type="password" id="edit-staff-pass" placeholder="Leave blank to keep current">
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+      <button class="btn btn-primary" onclick="saveEditStaff()">Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-staff')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Department Modal -->
+<div class="modal-overlay" id="modal-add-dept">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Department</h2>
+      <button class="modal-close" onclick="closeModal('modal-add-dept')">✕</button>
+    </div>
+    <div class="form-group"><label>Department Name</label><input class="form-control" type="text" id="add-dept-name" placeholder="e.g. Kitchen Services"></div>
+    <div class="form-group">
+      <label>Primary Complaint Category</label>
+      <select class="form-control" id="add-dept-category">
+        <option value="">— None / Custom —</option>
+        <option value="kitchen">🍽 Kitchen / Food</option>
+        <option value="infra">🏗 Infrastructure</option>
+        <option value="hygiene">🧹 Hygiene / Sanitation</option>
+        <option value="security">🔐 Security</option>
+        <option value="other">📌 Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Description</label><textarea class="form-control" rows="3" id="add-dept-desc" placeholder="Brief description…"></textarea></div>
+    <div class="form-group">
+      <label>Head of Department</label>
+      <select class="form-control" id="add-dept-head">
+        <option value="">— Select staff —</option>
+        <!-- Will be populated dynamically -->
+      </select>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn btn-primary" onclick="doAddDept()">Create Department</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-dept')">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- Edit Department Modal -->
+<div class="modal-overlay" id="modal-edit-dept">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Edit Department</h2>
+      <button class="modal-close" onclick="closeModal('modal-edit-dept')">✕</button>
+    </div>
+    <input type="hidden" id="edit-dept-id">
+    <div class="form-group"><label>Department Name</label><input class="form-control" type="text" id="edit-dept-name"></div>
+    <div class="form-group">
+      <label>Primary Complaint Category</label>
+      <select class="form-control" id="edit-dept-category">
+        <option value="">— None / Custom —</option>
+        <option value="kitchen">🍽 Kitchen / Food</option>
+        <option value="infra">🏗 Infrastructure</option>
+        <option value="hygiene">🧹 Hygiene / Sanitation</option>
+        <option value="security">🔐 Security</option>
+        <option value="other">📌 Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Description</label><textarea class="form-control" rows="3" id="edit-dept-desc"></textarea></div>
+    <div class="form-group">
+      <label>Head of Department</label>
+      <select class="form-control" id="edit-dept-head">
+        <!-- Will be populated dynamically -->
+      </select>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+      <button class="btn btn-primary" onclick="saveEditDept()">Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-dept')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Complaint Modal -->
+<div class="modal-overlay" id="modal-assign">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <h2>Assign Complaint</h2>
+      <button class="modal-close" onclick="closeModal('modal-assign')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Assign To</label>
+      <select class="form-control" id="assign-staff">
+        <option value="">— Select staff member —</option>
+        <!-- Populated via updateAssignDropdown() -->
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Update Status</label>
+      <select class="form-control" id="assign-status">
+        <option value="assigned">Assigned</option>
+        <option value="investigating">Investigating</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Investigation Note</label>
+      <textarea class="form-control" id="assign-note" rows="3" placeholder="Add an investigation note…"></textarea>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+    <input type="checkbox" id="note-public" style="accent-color:var(--amber);width:16px;height:16px;">
+    <label style="font-size:0.85rem;color:var(--text);cursor:pointer;font-family:var(--font-body);text-transform:none;letter-spacing:0;">
+        Make this note visible to the complainant
+    </label>
+    </div>
+    <div id="public-note-preview" style="display:none;background:var(--teal-dim);border:1px solid rgba(0,212,180,0.2);border-radius:var(--radius);padding:0.6rem 0.9rem;font-size:0.78rem;color:var(--teal);margin-bottom:1rem;">
+    ✅ The complainant will see this message when they track their complaint ID
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn btn-primary" onclick="doAssign()">Assign</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-assign')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function goToChatbot() {
+    window.location.href = 'chatbot.html';
+}
+// ══════════════════════════════════════════════
+// DATA STORE (simulated backend)
+// ══════════════════════════════════════════════
+let adminPollInterval = null;      // interval ID for admin polling
+let lastPendingCount = 0;          // previous pending complaints count
+let lastTotalCount = 0;            // previous total complaints count
+let trackPollInterval = null;      // interval ID for tracking polling
+let currentTrackedId = null;       // ID of the complaint currently being tracked
+let lastTrackedData = null;        // last known status and feedback for comparison
+let allComplaints = [];            // stores the full list from the server
+let complaints = [
+  { id:'HG-A1B2C3D4', category:'kitchen',  block:'Block B', title:'Spoiled food served at dinner',      urgency:'high',     status:'investigating', date:'2025-06-12', assignee:'James Okafor' },
+  { id:'HG-E5F6G7H8', category:'hygiene',  block:'Block A', title:'Blocked drain in male bathroom',     urgency:'medium',   status:'pending',       date:'2025-06-13', assignee:null },
+  { id:'HG-I9J0K1L2', category:'infra',    block:'Block C', title:'Broken window in room 14',           urgency:'low',      status:'resolved',      date:'2025-06-08', assignee:'Amara Diallo' },
+  { id:'HG-M3N4O5P6', category:'security', block:'Block D', title:'Unauthorised person in hostel',      urgency:'critical', status:'assigned',      date:'2025-06-13', assignee:'Kofi Mensah' },
+  { id:'HG-Q7R8S9T0', category:'kitchen',  block:'Block E', title:'Insufficient food portions at lunch', urgency:'medium',  status:'pending',       date:'2025-06-14', assignee:null },
+  { id:'HG-U1V2W3X4', category:'infra',    block:'Block B', title:'Faulty electrical socket in lounge', urgency:'high',     status:'investigating', date:'2025-06-10', assignee:'Amara Diallo' },
+];
+
+let staffMembers = [];
+let departments = [];
+
+let auditLog = [
+  { ts:'2025-06-14 09:12', actor:'admin',        action:'LOGIN',             target:'System',        ip:'10.0.0.1',  result:'SUCCESS' },
+  { ts:'2025-06-14 09:15', actor:'admin',        action:'VIEW_COMPLAINT',    target:'HG-M3N4O5P6',   ip:'10.0.0.1',  result:'SUCCESS' },
+  { ts:'2025-06-14 09:17', actor:'admin',        action:'ASSIGN_COMPLAINT',  target:'HG-M3N4O5P6',   ip:'10.0.0.1',  result:'SUCCESS' },
+  { ts:'2025-06-13 14:30', actor:'admin',        action:'UPDATE_STATUS',     target:'HG-A1B2C3D4',   ip:'10.0.0.1',  result:'SUCCESS' },
+  { ts:'2025-06-13 08:00', actor:'system',       action:'ENCRYPT_COMPLAINT', target:'HG-Q7R8S9T0',   ip:'—',         result:'SUCCESS' },
+  { ts:'2025-06-12 21:44', actor:'unknown',      action:'LOGIN',             target:'System',        ip:'192.168.1.44',result:'FAILED' },
+];
+
+let uploadedFiles = [];
+let currentAssignId = null;
+
+function authHeaders() {
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + localStorage.getItem('hg_token')
+    };
+}
+
+function togglePass() {
+    const inp = document.getElementById('login-pass');
+    const eye = document.getElementById('pass-eye');
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        eye.textContent = '🔒';
+    } else {
+        inp.type = 'password';
+        eye.textContent = '👁';
+    }
+}
+
+function stopTrackPolling() {
+    if (trackPollInterval) {
+        clearInterval(trackPollInterval);
+        trackPollInterval = null;
+    }
+    currentTrackedId = null;
+    lastTrackedData = null;
+}
+
+function startTrackPolling(id) {
+    // Placeholder – you can implement polling later
+    console.log('Polling would start for', id);
+}
+// ══════════════════════════════════════════════
+// PAGE ROUTING
+// ══════════════════════════════════════════════
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const map = { home:'page-home', submit:'page-submit', track:'page-track', login:'page-login', admin:'page-admin' };
+  document.getElementById(map[page] || 'page-home')?.classList.add('active');
+  const navMap = { home:'nav-home', submit:'nav-submit', track:'nav-track', login:'nav-admin', admin:'nav-admin' };
+  document.getElementById(navMap[page])?.classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'admin') { renderAdmin(); }
+  if (page !== 'track') {
+    stopTrackPolling();   // stop polling if we leave the track page
+}
+}
+
+// ══════════════════════════════════════════════
+// ADMIN TABS
+// ══════════════════════════════════════════════
+function showTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab)?.classList.add('active');
+  document.getElementById('si-' + tab)?.classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// RENDER ADMIN DATA
+// ══════════════════════════════════════════════
+function renderAdmin() {
+  loadAdminComplaints();
+  loadStaff();
+  loadDepts();
+  renderAudit();
+  loadAnalytics();
+}
+
+const catClass = { kitchen:'chip-kitchen', infra:'chip-infra', hygiene:'chip-hygiene', security:'chip-security', other:'chip-other' };
+const catLabel = { kitchen:'Kitchen', infra:'Infrastructure', hygiene:'Hygiene', security:'Security', other:'Other' };
+const urgColor = { low:'var(--green)', medium:'var(--amber)', high:'var(--red)', critical:'var(--red)' };
+
+function renderComplaints(data) {
+  const tb = document.getElementById('complaints-tbody');
+  if (!tb) return;
+  tb.innerHTML = data.map(c => `
+    <tr>
+      <td class="mono">${c.complaint_id}</td>
+      <td><span class="chip ${catClass[c.category]}">${catLabel[c.category]}</span></td>
+      <td style="color:var(--mid);font-size:0.82rem;">${c.hostel_block}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.title}</td>
+      <td style="font-family:var(--font-mono);font-size:0.7rem;color:${urgColor[c.urgency]};text-transform:uppercase;letter-spacing:0.06em;">${c.urgency}</td>
+      <td><span class="badge badge-${c.status}">${c.status.charAt(0).toUpperCase()+c.status.slice(1)}</span></td>
+      <td class="mono">${new Date(c.submitted_at).toLocaleString()}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" onclick="viewComplaint(${c.id})">View</button>
+          <button class="btn btn-teal btn-sm" onclick="openAssign(${c.id})">Assign</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteComplaint(${c.id})">Delete</button>
+        </div>
+      </td>
+     </>
+  `).join('');
+}
+
+function renderStaff() {
+  const tb = document.getElementById('staff-tbody');
+  if (!tb) return;
+  tb.innerHTML = staffMembers.map(s => `
+    <tr>
+      <td style="font-weight:600;color:var(--bright);">${s.first_name} ${s.last_name}</td>
+      <td class="mono" style="text-transform:capitalize;">${s.role}</td>
+      <td style="color:var(--mid);font-size:0.85rem;">${s.department_name || '—'}</td>
+      <td style="font-family:var(--font-mono);font-size:0.72rem;color:var(--mid);">${s.email}</td>
+      <td style="text-align:center;">
+        <span style="background:var(--amber-dim);color:var(--amber);border-radius:4px;padding:2px 8px;font-family:var(--font-mono);font-size:0.68rem;">${s.active_cases || 0}</span>
+      </td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" onclick="editStaff(${s.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStaff(${s.id})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderDepts() {
+  const g = document.getElementById('dept-grid');
+  if (!g) return;
+  g.innerHTML = departments.map(d => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;">
+        <div style="font-family:var(--font-head);font-size:0.95rem;font-weight:700;color:var(--bright);">${d.name}</div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" onclick="editDept(${d.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteDept(${d.id})">✕</button>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;font-style:italic;">${d.description || '—'}</p>
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
+        <span style="color:var(--mid);">Head: <strong style="color:var(--text);">${d.head_name || 'Unassigned'}</strong></span>
+        <span style="font-family:var(--font-mono);color:var(--amber);">${d.complaint_count || 0} complaints</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAudit() {
+  const tb = document.getElementById('audit-tbody');
+  if (!tb) return;
+  tb.innerHTML = auditLog.map(a => `
+    <tr>
+      <td class="mono">${a.ts}</td>
+      <td style="color:${a.actor==='system'?'var(--teal)':'var(--amber)'};">${a.actor}</td>
+      <td style="font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.06em;">${a.action}</td>
+      <td class="mono">${a.target}</td>
+      <td class="mono">${a.ip}</td>
+      <td>
+        <span class="badge ${a.result==='SUCCESS'?'badge-resolved':'badge-pending'}">${a.result}</span>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function loadAnalytics() {
+    try {
+        // 1. Summary Stats
+        const summaryRes = await fetch('/api/analytics/summary', { headers: authHeaders() });
+        const summary = (await summaryRes.json()).data;
+        
+        if (summary) {
+            document.getElementById('ana-stat-avg').innerHTML = `${summary.avg_resolution_hours || '0'}<span style="font-size:1rem;"> hours</span>`;
+            document.getElementById('ana-stat-month').textContent = summary.submitted_this_week || '0';
+            document.getElementById('ana-stat-critical').textContent = summary.critical_open || '0';
+            
+            const rate = summary.total > 0 ? Math.round((summary.resolved / summary.total) * 100) : 0;
+            document.getElementById('ana-stat-rate').innerHTML = `${rate}<span style="font-size:1rem;">%</span>`;
+
+            // Also update main dashboard stats if they exist
+            if (document.getElementById('main-stat-total')) {
+                document.getElementById('main-stat-total').textContent = summary.total;
+                document.getElementById('main-stat-pending').textContent = summary.pending;
+                document.getElementById('main-stat-progress').textContent = (summary.assigned || 0) + (summary.investigating || 0);
+                document.getElementById('main-stat-resolved').textContent = summary.resolved;
+                document.getElementById('main-stat-week').textContent = `${summary.submitted_this_week} this week`;
+                document.getElementById('main-stat-avg').textContent = `Avg. ${summary.avg_resolution_hours || 0}h`;
+            }
+        }
+
+        // 2. Charts
+        const catRes = await fetch('/api/analytics/by-category', { headers: authHeaders() });
+        const catData = (await catRes.json()).data;
+        if (catData) {
+            const total = summary.total || 1;
+            const mapped = catData.map(c => ({
+                label: catLabel[c.category] || c.category,
+                val: c.total,
+                pct: Math.round((c.total / total) * 100),
+                color: catColors[c.category] || 'var(--mid)'
+            }));
+            renderBarChart('chart-category', mapped);
+        }
+
+        const blockRes = await fetch('/api/analytics/by-block', { headers: authHeaders() });
+        const blockData = (await blockRes.json()).data;
+        if (blockData) {
+            const total = summary.total || 1;
+            const colors = ['var(--amber)', 'var(--teal)', 'var(--green)', '#b07aff', '#ff6446'];
+            const mapped = blockData.map((b, i) => ({
+                label: b.hostel_block,
+                val: b.total,
+                pct: Math.round((b.total / total) * 100),
+                color: colors[i % colors.length]
+            }));
+            renderBarChart('chart-block', mapped);
+        }
+
+        // 3. Trend Chart
+        const trendRes = await fetch('/api/analytics/trend?months=6', { headers: authHeaders() });
+        const trendData = (await trendRes.json()).data;
+        if (trendData) {
+            renderTrendChart(trendData);
+        }
+
+        // 4. Status Distribution
+        const statusRes = await fetch('/api/analytics/by-status', { headers: authHeaders() });
+        const statusData = (await statusRes.json()).data;
+        if (statusData) {
+            renderStatusDist(statusData, summary.total || 1);
+        }
+
+    } catch (err) {
+        console.error('loadAnalytics error:', err);
+    }
+}
+
+const catColors = { 
+    kitchen: '#ff6446', 
+    infra: '#6496ff', 
+    hygiene: '#ffc832', 
+    security: '#c864ff', 
+    other: '#64aa64' 
+};
+
+function renderBarChart(id, data) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = data.map(d => `
+    <div class="chart-row">
+      <span class="chart-label">${d.label}</span>
+      <div class="chart-track">
+        <div class="chart-fill" style="width:0%;background:${d.color};" data-width="${d.pct}"></div>
+      </div>
+      <span class="chart-val">${d.val}</span>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    el.querySelectorAll('.chart-fill').forEach(bar => {
+      bar.style.width = bar.dataset.width + '%';
+    });
+  }, 50);
+}
+
+function renderTrendChart(data) {
+    const barWrap = document.getElementById('chart-trend-bars');
+    const labelWrap = document.getElementById('chart-trend-labels');
+    if (!barWrap || !labelWrap) return;
+
+    const max = Math.max(...data.map(d => d.total), 1);
+    
+    barWrap.innerHTML = data.map(d => {
+        const pct = Math.round((d.total / max) * 100);
+        return `<div class="month-bar" style="height:0%;" data-h="${pct}%" title="${d.total} complaints"></div>`;
+    }).join('');
+
+    labelWrap.innerHTML = data.map(d => {
+        const [y, m] = d.month.split('-');
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `<div style="flex:1;font-size:0.6rem;color:var(--muted);text-align:center;font-family:var(--font-mono);">${months[parseInt(m)-1]}</div>`;
+    }).join('');
+
+    setTimeout(() => {
+        barWrap.querySelectorAll('.month-bar').forEach(b => {
+            b.style.height = b.dataset.h;
+        });
+    }, 50);
+}
+
+function renderStatusDist(data, total) {
+    const container = document.querySelector('#tab-analytics .card:last-child div[style*="flex-direction:column"]');
+    if (!container) return;
+
+    const statusMap = {
+        pending: { label: 'Pending', color: 'var(--amber)', class: 'badge-pending' },
+        assigned: { label: 'Assigned', color: 'var(--teal)', class: 'badge-assigned' },
+        investigating: { label: 'Investigating', color: '#b07aff', class: 'badge-investigating' },
+        resolved: { label: 'Resolved', color: 'var(--green)', class: 'badge-resolved' },
+        closed: { label: 'Closed', color: 'var(--mid)', class: 'badge-closed' }
+    };
+
+    container.innerHTML = data.map(s => {
+        const config = statusMap[s.status] || { label: s.status, color: 'var(--mid)', class: '' };
+        const pct = Math.round((s.total / total) * 100);
+        return `
+            <div style="display:flex;align-items:center;gap:1rem;">
+                <span class="badge ${config.class}" style="min-width:85px;text-align:center;">${config.label}</span>
+                <div class="chart-track" style="flex:1;"><div class="chart-fill" style="width:${pct}%;background:${config.color};"></div></div>
+                <span class="chart-val">${s.total}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+
+// ══════════════════════════════════════════════
+// COMPLAINT ACTIONS
+// ══════════════════════════════════════════════
+
+
+async function viewComplaint(id) {
+    try {
+        const response = await fetch(`/api/complaints/${id}`, {
+            headers: authHeaders()
+        });
+        const notesResponse = await fetch(`/api/complaints/${id}/notes`, {
+            headers: authHeaders()
+        });
+        
+        const data = await response.json();
+        const notesData = await notesResponse.json();
+        const notes = (notesData.success ? notesData.data : []);
+
+        if (response.ok && data.success) {
+            const c = data.data;
+            // Fill modal with complaint details
+            document.getElementById('modal-complaint-body').innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                    <span class="mono" style="font-size:1rem;color:var(--amber2);">${c.complaint_id}</span>
+                    <span class="badge badge-${c.status}">${c.status}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;font-size:0.85rem;">
+                    <div><span style="color:var(--muted);">Category</span>
+                        <div class="chip ${catClass[c.category]}" style="margin-top:4px;">${catLabel[c.category]}</div>
+                    </div>
+                    <div><span style="color:var(--muted);">Block</span>
+                        <div style="color:var(--text);margin-top:4px;">${c.hostel_block}</div>
+                    </div>
+                    <div><span style="color:var(--muted);">Urgency</span>
+                        <div style="color:${urgColor[c.urgency]};font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;margin-top:4px;">${c.urgency}</div>
+                    </div>
+                    <div><span style="color:var(--muted);">Submitted</span>
+                        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--mid);margin-top:4px;">${new Date(c.submitted_at).toLocaleString()}</div>
+                    </div>
+                    <div><span style="color:var(--muted);">Assignee</span>
+                        <div style="color:var(--text);margin-top:4px;">${c.assignee_name || '— Unassigned'}</div>
+                    </div>
+                </div>
+                <div style="background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:0.5rem;">
+                        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--teal);letter-spacing:0.1em;text-transform:uppercase;">🔒 Encrypted Description</span>
+                    </div>
+                    <p style="color:var(--text);font-size:0.9rem;font-style:italic;">${c.description}</p>
+                </div>
+                ${c.files && c.files.length ? `
+                <div style="margin-top:1rem;">
+                    <div class="card-title">📎 Attached Files</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        ${c.files.map(f => `
+                            <a href="#" onclick="downloadFile(${f.id}); return false;" style="background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:0.4rem 0.8rem;font-size:0.75rem;color:var(--text);text-decoration:none;">${f.original_name}</a>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+                ${c.satisfaction_rating ? `
+                <div style="margin-top:1.5rem;background:var(--teal-dim);border:1px solid rgba(0,212,180,0.3);border-radius:var(--radius);padding:1rem;">
+                    <div class="card-title" style="color:var(--teal);margin-bottom:0.5rem;">⭐ Student Satisfaction Rating</div>
+                    <div style="font-size:1rem;color:var(--text);margin-bottom:4px;">
+                        <strong>${c.satisfaction_rating} / 5 Stars</strong>
+                    </div>
+                    ${c.satisfaction_feedback ? `<div style="font-size:0.9rem;color:var(--muted);font-style:italic;">"${c.satisfaction_feedback}"</div>` : ''}
+                </div>
+                ` : ''}
+                ${notes.length ? `
+                <div style="margin-top:1rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;max-height:250px;overflow-y:auto;">
+                    <div class="card-title" style="margin-bottom:0.75rem;">💬 Secure Chat Log</div>
+                    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                        ${notes.map(n => {
+                            const isAdmin = n.author_role === 'admin';
+                            const isStudent = n.author_role === 'student';
+                            return `
+                            <div style="display:flex;gap:10px;align-self:${isAdmin ? 'flex-end' : 'flex-start'};max-width:85%;flex-direction:${isAdmin ? 'row-reverse' : 'row'};">
+                                <div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:${isAdmin ? 'var(--teal-dim)' : (isStudent ? 'rgba(255,255,255,0.05)' : 'var(--amber-dim)')};font-size:0.8rem;flex-shrink:0;" title="${n.author_name}">
+                                    ${isAdmin ? '🛡️' : (isStudent ? '👤' : '👷')}
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:${isAdmin ? 'flex-end' : 'flex-start'};gap:6px;margin-bottom:2px;font-size:0.7rem;color:var(--muted);font-family:var(--font-mono);">
+                                        <span>${n.author_name}</span>
+                                        <span style="color:${isAdmin ? 'var(--teal)' : (isStudent ? 'var(--mid)' : 'var(--amber)')};text-transform:uppercase;">[${n.author_role}]</span>
+                                    </div>
+                                    <div style="background:${isAdmin ? 'var(--panel2)' : 'var(--border)'};border:1px solid ${isAdmin ? 'var(--teal-dim)' : (isStudent ? 'rgba(255,255,255,0.1)' : 'rgba(245,166,35,0.2)')};padding:0.6rem 0.8rem;border-radius:8px;font-size:0.85rem;color:${isAdmin ? 'var(--text)' : 'var(--bright)'};">
+                                        ${n.note_text.replace(/\n/g, '<br>')}
+                                    </div>
+                                    <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);margin-top:4px;text-align:${isAdmin ? 'right' : 'left'};">
+                                        ${new Date(n.created_at).toLocaleString([], {hour:'2-digit',minute:'2-digit'})}
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                ` : ''}
+                <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+                    <button class="btn btn-primary btn-sm" onclick="openAssign(${c.id});closeModal('modal-complaint')">Assign / Reply</button>
+                    <button class="btn btn-teal btn-sm" onclick="resolveComplaint(${c.id});closeModal('modal-complaint')">Mark Resolved</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteComplaint(${c.id});closeModal('modal-complaint')">Delete</button>
+                </div>
+            `;
+            openModal('modal-complaint');
+        } else {
+            showToast('Error loading complaint: ' + (data.error || 'Unknown'), 'warn');
+        }
+    } catch (err) {
+        console.error('viewComplaint error:', err);
+        showToast('Could not connect to server.', 'warn');
+    }
+}
+
+async function downloadFile(fileId) {
+    try {
+        const response = await fetch(`/api/complaints/files/${fileId}`, {
+            headers: authHeaders()
+        });
+        if (response.ok) {
+            // Get filename from Content-Disposition if possible
+            const cd = response.headers.get('Content-Disposition');
+            let filename = 'evidence';
+            if (cd && cd.includes('filename=')) {
+                filename = cd.split('filename=')[1].replace(/["']/g, '');
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            a.remove();
+        } else {
+            showToast('Failed to download file', 'warn');
+        }
+    } catch (err) {
+        console.error('Download error:', err);
+        showToast('Error downloading file', 'warn');
+    }
+}
+
+function openAssign(id) {
+  currentAssignId = id;
+  // Clear previous data
+  const noteEl = document.getElementById('assign-note');
+  const publicEl = document.getElementById('note-public');
+  if (noteEl) noteEl.value = '';
+  if (publicEl) {
+    publicEl.checked = false;
+    document.getElementById('public-note-preview').style.display = 'none';
+  }
+  openModal('modal-assign');
+}
+
+function doAssign() {
+    if (!currentAssignId) return;
+    const staffId = document.getElementById('assign-staff').value;
+    const noteEl = document.getElementById('assign-note');
+    const publicEl = document.getElementById('note-public');
+    const statusEl = document.getElementById('assign-status');
+    const noteText = noteEl ? noteEl.value : '';
+    const isPublic = publicEl ? publicEl.checked : false;
+    const status = statusEl ? statusEl.value.toLowerCase() : 'assigned';
+
+    if (!staffId) {
+        showToast('⚠ Please select a staff member', 'warn');
+        return;
+    }
+
+    (async () => {
+        try {
+            // Unified assignment call (handles staff_id, status AND note)
+            const response = await fetch(`/api/complaints/${currentAssignId}/assign`, {
+                method: 'PATCH',
+                headers: authHeaders(),
+                body: JSON.stringify({ 
+                    staff_id: staffId, 
+                    note: noteText,
+                    status: status,
+                    is_public: isPublic
+                })
+            });
+
+            if (response.ok) {
+                showToast('✓ Complaint assigned successfully');
+                closeModal('modal-assign');
+                loadAdminComplaints();
+                viewComplaint(currentAssignId);
+            } else {
+                const data = await response.json();
+                showToast(data.error || 'Assignment failed', 'warn');
+            }
+        } catch (err) {
+            console.error('doAssign error:', err);
+            showToast('Could not connect to server.', 'warn');
+        }
+    })();
+}
+
+function resolveComplaint(id) {
+    if(!id) return;
+    (async () => {
+        try {
+            const response = await fetch(`/api/complaints/${id}/status`, {
+                method: 'PATCH',
+                headers: authHeaders(),
+                body: JSON.stringify({ status: 'resolved' })
+            });
+            if (response.ok) {
+                showToast('✓ Complaint marked as resolved');
+                loadAdminComplaints();
+            } else {
+                showToast('Error marking resolved', 'warn');
+            }
+        } catch (err) {
+            showToast('Server error.', 'warn');
+        }
+    })();
+}
+
+function deleteComplaint(id) {
+    if (!confirm('Delete complaint ' + id + '? This cannot be undone.')) return;
+    (async () => {
+        try {
+            const response = await fetch(`/api/complaints/${id}`, {
+                method: 'DELETE',
+                headers: authHeaders()
+            });
+            if (response.ok) {
+                showToast('✓ Complaint deleted');
+                loadAdminComplaints();
+            } else {
+                showToast('Error deleting complaint', 'warn');
+            }
+        } catch (err) {
+            showToast('Server error.', 'warn');
+        }
+    })();
+}
+
+function filterComplaints(q) {
+  const filtered = complaints.filter(c =>
+    c.id.toLowerCase().includes(q.toLowerCase()) ||
+    c.title.toLowerCase().includes(q.toLowerCase())
+  );
+  renderComplaints(filtered);
+}
+
+function clearFilters() {
+    document.getElementById('search-input').value = '';
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-category').value = '';
+    document.getElementById('filter-block').value = '';
+    if (document.getElementById('filter-time')) document.getElementById('filter-time').value = '';
+    applyFilters();
+}
+
+function filterStatus(s) {
+  if (!s) { renderComplaints(complaints); return; }
+  renderComplaints(complaints.filter(c => c.status === s.toLowerCase()));
+}
+
+// ══════════════════════════════════════════════
+// STAFF ACTIONS
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// STAFF ACTIONS
+// ══════════════════════════════════════════════
+async function loadStaff() {
+    try {
+        const response = await fetch('/api/staff/', { headers: authHeaders() });
+        const data = await response.json();
+        if (response.ok) {
+            staffMembers = data.data;
+            renderStaff();
+            updateStaffDropdowns();
+        }
+    } catch (err) { console.error('loadStaff error:', err); }
+}
+
+async function doAddStaff() {
+    const fNameEl = document.getElementById('add-staff-fname');
+    const lNameEl = document.getElementById('add-staff-lname');
+    const emailEl = document.getElementById('add-staff-email');
+    const roleEl  = document.getElementById('add-staff-role');
+    const deptEl  = document.getElementById('add-staff-dept');
+    const passEl  = document.getElementById('add-staff-pass');
+
+    const body = {
+        first_name: fNameEl.value.trim(),
+        last_name: lNameEl.value.trim(),
+        email: emailEl.value.trim(),
+        role: roleEl.value,
+        department_id: deptEl.value || null,
+        password: passEl.value
+    };
+
+    if (!body.first_name || !body.email || !body.password) {
+        showToast('⚠ Please fill in required fields', 'warn');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/staff/', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify(body)
+        });
+        const data = await response.json();
+        if (response.ok) {
+            showToast('✓ Staff member added');
+            closeModal('modal-add-staff');
+            
+            // Clear fields on success
+            fNameEl.value = '';
+            lNameEl.value = '';
+            emailEl.value = '';
+            passEl.value = '';
+            
+            loadStaff();
+        } else { showToast(data.error || 'Failed to add staff', 'warn'); }
+    } catch (err) { showToast('Server error', 'warn'); }
+}
+
+async function editStaff(id) {
+    try {
+        const response = await fetch(`/api/staff/${id}`, { headers: authHeaders() });
+        const data = await response.json();
+        if (response.ok) {
+            const s = data.data;
+            document.getElementById('edit-staff-id').value = s.id;
+            document.getElementById('edit-staff-fname').value = s.first_name;
+            document.getElementById('edit-staff-lname').value = s.last_name;
+            document.getElementById('edit-staff-email').value = s.email;
+            document.getElementById('edit-staff-role').value = s.role;
+            document.getElementById('edit-staff-dept').value = s.department_id || '';
+            document.getElementById('edit-staff-active').value = s.is_active ? "1" : "0";
+            openModal('modal-edit-staff');
+        }
+    } catch (err) { showToast('Error loading staff details', 'warn'); }
+}
+
+async function saveEditStaff() {
+    const id = document.getElementById('edit-staff-id').value;
+    const body = {
+        first_name: document.getElementById('edit-staff-fname').value,
+        last_name: document.getElementById('edit-staff-lname').value,
+        email: document.getElementById('edit-staff-email').value,
+        role: document.getElementById('edit-staff-role').value,
+        department_id: document.getElementById('edit-staff-dept').value || null,
+        is_active: parseInt(document.getElementById('edit-staff-active').value),
+        password: document.getElementById('edit-staff-pass').value || undefined
+    };
+    try {
+        const response = await fetch(`/api/staff/${id}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify(body)
+        });
+        if (response.ok) {
+            showToast('✓ Staff updated');
+            closeModal('modal-edit-staff');
+            loadStaff();
+        } else {
+            const data = await response.json();
+            showToast(data.error || 'Update failed', 'warn');
+        }
+    } catch (err) { showToast('Server error', 'warn'); }
+}
+
+async function deleteStaff(id) {
+    if (!confirm('Deactivate this staff member?')) return;
+    try {
+        const response = await fetch(`/api/staff/${id}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+        });
+        if (response.ok) {
+            showToast('🗑 Staff deactivated');
+            loadStaff();
+        }
+    } catch (err) { showToast('Server error', 'warn'); }
+}
+
+// ══════════════════════════════════════════════
+// DEPARTMENT ACTIONS
+// ══════════════════════════════════════════════
+async function loadDepts() {
+    try {
+        const response = await fetch('/api/departments/', { headers: authHeaders() });
+        const data = await response.json();
+        if (response.ok) {
+            departments = data.data;
+            renderDepts();
+            updateDeptDropdowns();
+        }
+    } catch (err) { console.error('loadDepts error:', err); }
+}
+
+async function doAddDept() {
+    const body = {
+        name: document.getElementById('add-dept-name').value,
+        description: document.getElementById('add-dept-desc').value,
+        primary_category: document.getElementById('add-dept-category').value,
+        head_staff_id: document.getElementById('add-dept-head').value || null
+    };
+    try {
+        const response = await fetch('/api/departments/', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify(body)
+        });
+        if (response.ok) {
+            showToast('✓ Department created');
+            closeModal('modal-add-dept');
+            loadDepts();
+        } else {
+            const data = await response.json();
+            showToast(data.error || 'Failed to create department', 'warn');
+        }
+    } catch (err) { showToast('Server error', 'warn'); }
+}
+
+async function editDept(id) {
+    try {
+        const response = await fetch(`/api/departments/${id}`, { headers: authHeaders() });
+        const data = await response.json();
+        if (response.ok) {
+            const d = data.data;
+            document.getElementById('edit-dept-id').value = d.id;
+            document.getElementById('edit-dept-name').value = d.name;
+            document.getElementById('edit-dept-desc').value = d.description || '';
+            document.getElementById('edit-dept-category').value = d.primary_category || '';
+            document.getElementById('edit-dept-head').value = d.head_staff_id || '';
+            openModal('modal-edit-dept');
+        }
+    } catch (err) { showToast('Error loading department', 'warn'); }
+}
+
+async function saveEditDept() {
+    const id = document.getElementById('edit-dept-id').value;
+    const body = {
+        name: document.getElementById('edit-dept-name').value,
+        description: document.getElementById('edit-dept-desc').value,
+        primary_category: document.getElementById('edit-dept-category').value,
+        head_staff_id: document.getElementById('edit-dept-head').value || null
+    };
+    try {
+        const response = await fetch(`/api/departments/${id}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify(body)
+        });
+        if (response.ok) {
+            showToast('✓ Department updated');
+            closeModal('modal-edit-dept');
+            loadDepts();
+        } else {
+            const data = await response.json();
+            showToast(data.error || 'Update failed', 'warn');
+        }
+    } catch (err) { showToast('Server error', 'warn'); }
+}
+
+async function deleteDept(id) {
+    if (!confirm('Delete this department?')) return;
+    try {
+        const response = await fetch(`/api/departments/${id}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+        });
+        if (response.ok) {
+            showToast('🗑 Department deleted');
+            loadDepts();
+        }
+    } catch (err) { showToast('Server error', 'warn'); }
+}
+
+function updateStaffDropdowns() {
+    const options = `<option value="">— Select staff —</option>` +
+        staffMembers.map(s => {
+            const role = s.role ? s.role.charAt(0).toUpperCase() + s.role.slice(1) : 'Staff';
+            const dept = s.department_name ? ` — ${s.department_name}` : '';
+            return `<option value="${s.id}">${s.first_name} ${s.last_name} (${role}${dept})</option>`;
+        }).join('');
+    
+    ['add-dept-head', 'edit-dept-head', 'assign-staff'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = options;
+    });
+}
+
+function updateDeptDropdowns() {
+    const options = `<option value="">— Select department —</option>` +
+        departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+    
+    ['add-staff-dept', 'edit-staff-dept'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = options;
+    });
+}
+document.getElementById('note-public')?.addEventListener('change', function() {
+    document.getElementById('public-note-preview').style.display =
+        this.checked ? 'block' : 'none';
+});
+// ══════════════════════════════════════════════
+// COMPLAINT SUBMISSION
+// ══════════════════════════════════════════════
+let currentStep = 1;
+function goStep(n) {
+  // Validate step 1
+  if (n > 1 && currentStep === 1) {
+    const cat = document.getElementById('complaint-category').value;
+    const block = document.getElementById('complaint-block').value;
+    const title = document.getElementById('complaint-title').value.trim();
+    const desc = document.getElementById('complaint-desc').value.trim();
+    if (!cat || !block || !title || !desc) {
+      showToast('⚠ Please fill all required fields', 'warn'); return;
+    }
+  }
+  document.getElementById('step-' + currentStep).style.display = 'none';
+  currentStep = n;
+  document.getElementById('step-' + n).style.display = 'block';
+  // Update step indicators
+  [1,2,3].forEach(s => {
+    const circle = document.getElementById('step' + s + '-circle');
+    const label = document.getElementById('step' + s + '-label');
+    if (!circle) return;
+    if (s < n) {
+      circle.style.background = 'var(--green)'; circle.style.color = 'var(--ink)';
+      circle.textContent = '✓';
+      label.style.color = 'var(--green)';
+    } else if (s === n) {
+      circle.style.background = 'var(--amber)'; circle.style.color = 'var(--ink)';
+      circle.textContent = s;
+      label.style.color = 'var(--amber)';
+    } else {
+      circle.style.background = 'var(--border2)'; circle.style.color = 'var(--muted)';
+      circle.textContent = s;
+      label.style.color = 'var(--muted)';
+    }
+  });
+  if (n === 3) buildReview();
+}
+
+function buildReview() {
+  const cat = document.getElementById('complaint-category');
+  const block = document.getElementById('complaint-block').value;
+  const title = document.getElementById('complaint-title').value;
+  const desc = document.getElementById('complaint-desc').value;
+  const urgency = document.querySelector('input[name="urgency"]:checked')?.value || 'medium';
+  document.getElementById('review-content').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;">
+      <div style="display:flex;gap:1rem;"><span style="color:var(--muted);min-width:80px;">Category</span><span class="chip ${catClass[cat.value]}">${cat.options[cat.selectedIndex]?.text || '—'}</span></div>
+      <div style="display:flex;gap:1rem;"><span style="color:var(--muted);min-width:80px;">Block</span><span>${block}</span></div>
+      <div style="display:flex;gap:1rem;"><span style="color:var(--muted);min-width:80px;">Title</span><span style="color:var(--bright);">${title}</span></div>
+      <div style="display:flex;gap:1rem;"><span style="color:var(--muted);min-width:80px;">Urgency</span><span style="color:${urgColor[urgency]};font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;">${urgency}</span></div>
+      <div><span style="color:var(--muted);">Description</span><div style="margin-top:4px;background:var(--panel2);border-radius:var(--radius);padding:0.75rem;color:var(--text);font-style:italic;">${desc}</div></div>
+      ${uploadedFiles.length > 0 ? `<div><span style="color:var(--muted);">Files</span><div style="margin-top:4px;color:var(--mid);">${uploadedFiles.map(f=>f.name).join(', ')}</div></div>` : ''}
+    </div>
+  `;
+}
+
+async function submitComplaint() {
+    const category    = document.getElementById('complaint-category').value;
+    const block       = document.getElementById('complaint-block').value;
+    const title       = document.getElementById('complaint-title').value;
+    const description = document.getElementById('complaint-desc').value;
+    const urgency     = document.querySelector('input[name="urgency"]:checked')?.value || 'medium';
+
+    try {
+        const response = await fetch('/api/complaints/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category, hostel_block: block, title, description, urgency })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById('generated-id').textContent = data.data.complaint_id;
+            document.getElementById('generated-pin').textContent = data.data.pin;
+            document.getElementById('submit-form').style.display = 'none';
+            document.getElementById('submit-success').style.display = 'block';
+        } else {
+            showToast('Error: ' + (data.error || 'Submission failed'), 'warn');
+        }
+    } catch (err) {
+        showToast('Could not connect to server. Is it running?', 'warn');
+    }
+}
+
+function copyId(btn) {
+    const idElement = document.getElementById('generated-id');
+    const pinElement = document.getElementById('generated-pin');
+    if (!idElement || !pinElement) {
+        showToast('Could not copy ID: element missing', 'warn');
+        return;
+    }
+    const textToCopy = `Complaint ID: ${idElement.textContent.trim()}\nPIN: ${pinElement.textContent.trim()}`;
+    if (textToCopy.includes('—')) {
+        showToast('No ID to copy', 'warn');
+        return;
+    }
+
+    // Try modern Clipboard API
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            if (btn) {
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => btn.textContent = '📋 Copy ID & PIN', 2000);
+            }
+        }).catch(err => {
+            console.error('Clipboard write failed:', err);
+            fallbackCopy(textToCopy, btn);
+        });
+    } else {
+        fallbackCopy(textToCopy, btn);
+    }
+}
+
+function fallbackCopy(text, btn) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    const success = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    if (success) {
+        if (btn) {
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => btn.textContent = '📋 Copy ID & PIN', 2000);
+        }
+    } else {
+        showToast('Could not copy ID. Please select and copy manually: ' + text, 'warn');
+    }
+}
+
+function resetSubmit() {
+  document.getElementById('submit-success').style.display = 'none';
+  document.getElementById('submit-form').style.display = 'block';
+  document.getElementById('complaint-category').value = '';
+  document.getElementById('complaint-block').value = '';
+  document.getElementById('complaint-title').value = '';
+  document.getElementById('complaint-desc').value = '';
+  document.getElementById('char-count').textContent = '0 / 1000';
+  uploadedFiles = [];
+  document.getElementById('file-list').innerHTML = '';
+  currentStep = 1;
+  goStep(1);
+}
+
+// ══════════════════════════════════════════════
+// COMPLAINT TRACKING
+// ══════════════════════════════════════════════
+async function trackComplaint() {
+    const id = document.getElementById('track-id').value.trim().toUpperCase();
+    document.getElementById('track-result').style.display    = 'none';
+    document.getElementById('track-not-found').style.display = 'none';
+
+    // Stop any existing polling for previous complaint
+    stopTrackPolling();
+
+    try {
+        const pin = document.getElementById('track-pin').value.trim();
+        const url = `/api/complaints/track/${id}` + (pin ? `?pin=${encodeURIComponent(pin)}` : '');
+        const response = await fetch(url);
+        const data     = await response.json();
+
+        if (!response.ok) {
+            document.getElementById('track-not-found').style.display = 'block';
+            return;
+        }
+
+        const c = data.data;
+
+        // Store data for comparison
+        currentTrackedId = id;
+        lastTrackedData = {
+            status: c.status,
+            feedback: c.feedback || []
+        };
+
+        // Display the complaint
+        updateTrackDisplay(c);
+
+        document.getElementById('track-result').style.display = 'block';
+
+        // Start polling for updates
+        startTrackPolling(id);
+
+    } catch (err) {
+        showToast('Could not connect to server. Is it running?', 'warn');
+    }
+}
+// ══════════════════════════════════════════════
+// FILE UPLOAD
+// ══════════════════════════════════════════════
+function handleDragOver(e) { e.preventDefault(); document.getElementById('file-drop').classList.add('dragover'); }
+function handleDragLeave() { document.getElementById('file-drop').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('file-drop').classList.remove('dragover');
+  addFiles(Array.from(e.dataTransfer.files));
+}
+function handleFiles(e) { addFiles(Array.from(e.target.files)); }
+function addFiles(files) {
+  const allowed = ['image/jpeg','image/png','image/gif','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  files.forEach(f => {
+    if (!allowed.includes(f.type)) { showToast('⚠ File type not allowed: ' + f.name, 'warn'); return; }
+    if (f.size > 5 * 1024 * 1024) { showToast('⚠ File too large (max 5MB): ' + f.name, 'warn'); return; }
+    uploadedFiles.push(f);
+  });
+  renderFileList();
+}
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  el.innerHTML = uploadedFiles.map((f,i) => `
+    <div style="display:flex;align-items:center;gap:0.75rem;background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;">
+      <span style="font-size:1rem;">${f.type.startsWith('image')?'🖼':'📄'}</span>
+      <span style="font-size:0.82rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span>
+      <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);">${(f.size/1024).toFixed(0)}KB</span>
+      <button onclick="removeFile(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:0.9rem;">✕</button>
+    </div>
+  `).join('');
+}
+function removeFile(i) { uploadedFiles.splice(i,1); renderFileList(); }
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+async function adminLogin() {
+    const u = document.getElementById('login-user').value;
+    const p = document.getElementById('login-pass').value;
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem('hg_token', data.data.token);
+            localStorage.setItem('hg_user', data.data.username);
+
+            // Staff members go to the dedicated staff portal
+            if (data.data.entity_type === 'staff') {
+                localStorage.setItem('staff_token', data.data.token);
+                window.location.href = '/staff.html';
+                return;
+            }
+
+            showPage('admin');
+            loadAdminComplaints();
+            startAdminPolling();   // if you have polling
+        } else {
+            errEl.textContent = '❌ ' + (data.error || 'Login failed');
+            errEl.style.display = 'block';
+        }
+    } catch (err) {
+        errEl.textContent = '❌ Could not connect to server.';
+        errEl.style.display = 'block';
+    }
+}
+async function adminLogout() {
+    try {
+        await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: authHeaders()
+        });
+    } catch (err) {}
+    localStorage.removeItem('hg_token');
+    localStorage.removeItem('hg_user');
+    showPage('home');
+    stopAdminPolling();
+}
+async function loadAdminComplaints() {
+    try {
+        const response = await fetch('/api/complaints/', {
+            headers: authHeaders()
+        });
+        const data = await response.json();
+        if (response.ok) {
+            allComplaints = data.data.complaints;   // store full list
+            applyFilters();                         // apply current filters
+            // Update counts (total, pending, etc.) if needed
+            const total = data.data.pagination.total;
+            const pending = allComplaints.filter(c => c.status === 'pending').length;
+            document.getElementById('notif-count').textContent = pending;
+            // Optionally update stat cards here
+        } else {
+            showToast('Error loading complaints: ' + (data.error || 'Unknown'), 'warn');
+        }
+    } catch (err) {
+        console.error('loadAdminComplaints error:', err);
+        showToast('Could not load complaints from server.', 'warn');
+    }
+}
+function applyFilters() {
+    const searchTerm = document.getElementById('search-input')?.value.toLowerCase() || '';
+    const status = document.getElementById('filter-status')?.value.toLowerCase() || '';
+    const category = document.getElementById('filter-category')?.value.toLowerCase() || '';
+    const block = document.getElementById('filter-block')?.value.toLowerCase() || '';
+    const time = document.getElementById('filter-time')?.value || '';
+    const now = new Date();
+
+    let filtered = allComplaints.filter(c => {
+        // Search in complaint ID and title
+        if (searchTerm && !c.complaint_id.toLowerCase().includes(searchTerm) && !c.title.toLowerCase().includes(searchTerm)) {
+            return false;
+        }
+        // Status filter
+        if (status && c.status !== status) return false;
+        // Category filter
+        if (category && c.category !== category) return false;
+        // Block filter (hostel_block)
+        if (block && c.hostel_block.toLowerCase() !== block) return false;
+        // Time filter
+        if (time) {
+            const submittedDate = new Date(c.submitted_at);
+            const diffMs = now - submittedDate;
+            if (time === '24h' && diffMs > 24 * 60 * 60 * 1000) return false;
+            if (time === '7d' && diffMs > 7 * 24 * 60 * 60 * 1000) return false;
+            if (time === '30d' && diffMs > 30 * 24 * 60 * 60 * 1000) return false;
+        }
+        return true;
+    });
+
+    renderComplaints(filtered);
+}
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function openModal(id) { 
+  const modal = document.getElementById(id);
+  if (!modal) return;
+
+  // Reset fields for specific forms when opening
+  if (id === 'modal-add-staff') {
+    ['add-staff-fname', 'add-staff-lname', 'add-staff-email', 'add-staff-pass'].forEach(f => {
+      const el = document.getElementById(f);
+      if (el) el.value = '';
+    });
+    // Reset selects to first option
+    const roleEl = document.getElementById('add-staff-role');
+    const deptEl = document.getElementById('add-staff-dept');
+    if (roleEl) roleEl.selectedIndex = 0;
+    if (deptEl) deptEl.selectedIndex = 0;
+  } else if (id === 'modal-add-dept') {
+    ['add-dept-name', 'add-dept-desc', 'add-dept-category', 'add-dept-head'].forEach(f => {
+      const el = document.getElementById(f);
+      if (el) el.value = '';
+    });
+  }
+
+  modal.classList.add('open'); 
+}
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg, type='success') {
+    const t = document.createElement('div');
+    let bg, border, textColor;
+    if (type === 'info') {
+        bg = 'var(--teal-dim)';
+        border = 'var(--teal)';
+        textColor = 'var(--teal)';
+    } else if (type === 'warn') {
+        bg = 'var(--panel2)';
+        border = 'var(--amber)';
+        textColor = 'var(--amber2)';
+    } else {
+        bg = 'var(--panel)';
+        border = 'var(--border2)';
+        textColor = 'var(--text)';
+    }
+    t.style.cssText = `
+        position:fixed;bottom:2rem;right:2rem;z-index:9998;
+        background:${bg};border:1px solid ${border};color:${textColor};
+        padding:.75rem 1.25rem;border-radius:var(--radius);
+        font-family:var(--font-mono);font-size:0.78rem;
+        box-shadow:0 8px 24px rgba(0,0,0,0.4);
+        animation:fadeIn 0.2s ease;
+        max-width:320px;
+    `;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+}
+
+function startAdminPolling() {
+    if (adminPollInterval) clearInterval(adminPollInterval);
+    adminPollInterval = setInterval(() => {
+        // Only poll if admin page is active and user is logged in
+        if (document.getElementById('page-admin').classList.contains('active') && localStorage.getItem('hg_token')) {
+            loadAdminComplaints();
+        }
+    }, 10000); // check every 10 seconds
+}
+
+function stopAdminPolling() {
+    if (adminPollInterval) {
+        clearInterval(adminPollInterval);
+        adminPollInterval = null;
+    }
+}
+
+function updateTrackDisplay(c) {
+    // Update basic info
+    document.getElementById('tr-id').textContent = c.complaint_id;
+    document.getElementById('tr-block').textContent = c.hostel_block;
+    document.getElementById('tr-date').textContent = c.submitted_at;
+    document.getElementById('tr-urgency').textContent = c.urgency;
+    document.getElementById('tr-urgency').style.color = urgColor[c.urgency] || 'var(--amber)';
+
+    // Update status badge
+    const statusEl = document.getElementById('tr-status');
+    statusEl.className = 'badge badge-' + c.status;
+    statusEl.textContent = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+
+    // Update category chip
+    const catEl = document.getElementById('tr-category');
+    catEl.className = 'chip ' + (catClass[c.category] || 'chip-other');
+    catEl.textContent = catLabel[c.category] || c.category;
+
+    // Update timeline
+    const stages = ['pending', 'assigned', 'investigating', 'resolved'];
+    const stageLabels = ['Received', 'Assigned', 'Investigating', 'Resolved'];
+    let currentIdx = stages.indexOf(c.status);
+    if (c.status === 'closed') currentIdx = 4; // all done
+    else if (currentIdx === -1) currentIdx = 0; // fallback
+
+    let timelineHTML = '';
+    for (let i = 0; i < stages.length; i++) {
+        let state = 'future';
+        if (i < currentIdx) state = 'done';
+        else if (i === currentIdx) state = 'current';
+
+        if (i === 3 && (c.status === 'resolved' || c.status === 'closed')) {
+            state = 'done';
+        }
+
+        let bg = 'var(--border2)', color = 'var(--muted)', icon = '○', fw = 'normal', iconCol = 'var(--muted)';
+        if (state === 'done') { bg = 'var(--green)'; color = 'var(--green)'; icon = '✓'; iconCol = 'var(--ink)'; }
+        else if (state === 'current') { bg = 'var(--amber)'; color = 'var(--amber)'; icon = '▶'; fw = 'bold'; iconCol = 'var(--ink)'; }
+
+        timelineHTML += `
+            <div style="flex:1;text-align:center;">
+              <div style="width:28px;height:28px;border-radius:50%;background:${bg};color:${iconCol};margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:${state==='current'?'0.75rem':'0.8rem'};font-weight:${fw};">${icon}</div>
+              <div style="font-family:var(--font-mono);font-size:0.58rem;color:${color};text-transform:uppercase;letter-spacing:0.06em;">${stageLabels[i]}</div>
+            </div>
+        `;
+        if (i < stages.length - 1) {
+            let nextState = 'future';
+            if (i + 1 < currentIdx) nextState = 'done';
+            else if (i + 1 === currentIdx) nextState = 'current';
+            if (i + 1 === 3 && (c.status === 'resolved' || c.status === 'closed')) nextState = 'done';
+
+            let lineCol = 'var(--border2)';
+            if (state === 'done') {
+                if (nextState === 'done') lineCol = 'var(--green)';
+                else if (nextState === 'current') lineCol = 'var(--amber)';
+            }
+            timelineHTML += `<div style="flex:1;height:2px;background:${lineCol};"></div>`;
+        }
+    }
+    document.getElementById('track-timeline').innerHTML = timelineHTML;
+
+    // Update Investigation Activity
+    let activityHTML = '';
+    const sRank = { pending: 1, assigned: 2, investigating: 3, resolved: 4, closed: 5 };
+    const currRank = sRank[c.status] || 1;
+
+    // Step 1: Received
+    activityHTML += `
+      <div class="timeline-item">
+        <div class="timeline-dot done"></div>
+        <div class="timeline-date">${c.submitted_at}</div>
+        <div class="timeline-text">Complaint received and securely encrypted. System ID generated.</div>
+      </div>
+    `;
+
+    // Step 2: Assigned
+    if (currRank >= 2) {
+      activityHTML += `
+        <div class="timeline-item">
+          <div class="timeline-dot ${currRank > 2 ? 'done' : 'active'}"></div>
+          <div class="timeline-date">${currRank === 2 ? c.updated_at : ''}</div>
+          <div class="timeline-text">Complaint reviewed and assigned to appropriate personnel.</div>
+        </div>
+      `;
+    }
+
+    // Step 3: Investigating
+    if (currRank >= 3) {
+      activityHTML += `
+        <div class="timeline-item">
+          <div class="timeline-dot ${currRank > 3 ? 'done' : 'active'}"></div>
+          <div class="timeline-date">${currRank === 3 ? c.updated_at : ''}</div>
+          <div class="timeline-text">Investigation is actively in progress.</div>
+        </div>
+      `;
+    }
+
+    // Step 4: Resolved/Closed
+    if (currRank >= 4) {
+      activityHTML += `
+        <div class="timeline-item">
+          <div class="timeline-dot done"></div>
+          <div class="timeline-date">${c.resolved_at || c.updated_at}</div>
+          <div class="timeline-text">Issue marked as fully resolved by the support team.</div>
+        </div>
+      `;
+    }
+    document.getElementById('investigation-activity').innerHTML = activityHTML;
+
+    // Update feedback section
+    const feedbackEl = document.getElementById('track-feedback');
+    if (feedbackEl) {
+        if (c.authenticated) {
+            const feedback = c.feedback || [];
+            feedbackEl.style.display = 'block';
+            feedbackEl.innerHTML = `
+                <div class="card" style="margin-top:1rem;margin-bottom:1.5rem;border-color:var(--amber-dim);">
+                    <div class="card-title" style="color:var(--amber);">💬 Anonymous Secure Chat</div>
+                    <div style="display:flex;flex-direction:column;gap:0.75rem;max-height:300px;overflow-y:auto;padding-right:0.5rem;margin-bottom:1rem;" id="chat-messages">
+                        ${feedback.length === 0 ? `<div style="font-size:0.85rem;color:var(--muted);font-style:italic;">No messages yet.</div>` : ''}
+                        ${feedback.map(f => `
+                            <div style="align-self:${f.sender==='admin' ? 'flex-start' : 'flex-end'};background:${f.sender==='admin' ? 'var(--teal-dim)' : 'var(--amber-dim)'};border:1px solid ${f.sender==='admin' ? 'rgba(0,212,180,0.2)' : 'rgba(245,166,35,0.2)'};border-radius:var(--radius);padding:0.75rem 1rem;max-width:85%;">
+                                <div style="font-size:0.8rem;color:${f.sender==='admin' ? 'var(--teal)' : 'var(--amber)'};margin-bottom:4px;font-family:var(--font-head);letter-spacing:0.05em;text-transform:uppercase;">${f.sender === 'admin' ? 'Administration' : 'You (Anonymous)'}</div>
+                                <div style="font-size:0.9rem;color:var(--text);">${f.note_text.replace(/\\n/g, '<br>')}</div>
+                                <div style="font-family:var(--font-mono);font-size:0.62rem;color:var(--muted);margin-top:6px;text-align:right;">${f.created_at}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="display:flex;gap:0.5rem;">
+                        <input type="text" class="form-control" id="chat-input" placeholder="Type a reply..." style="flex:1;">
+                        <button class="btn btn-primary" onclick="sendStudentChat('${c.complaint_id}')">Send</button>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => {
+                const msgBox = document.getElementById('chat-messages');
+                if(msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+            }, 100);
+
+            if (c.status === 'resolved') {
+                if (c.satisfaction_rating) {
+                    feedbackEl.innerHTML += `
+                        <div class="card" style="margin-top:1rem;border-color:var(--teal-dim);">
+                            <div class="card-title" style="color:var(--teal);">⭐ Satisfaction Survey Submitted</div>
+                            <div style="font-size:0.9rem;color:var(--text);margin-bottom:0.5rem;">
+                                You rated this resolution: <strong>${c.satisfaction_rating} / 5 Stars</strong>
+                            </div>
+                            ${c.satisfaction_feedback ? `<div style="font-size:0.85rem;color:var(--muted);font-style:italic;">"${c.satisfaction_feedback}"</div>` : ''}
+                        </div>
+                    `;
+                } else {
+                    feedbackEl.innerHTML += `
+                        <div class="card" style="margin-top:1rem;border-color:var(--border2);" id="survey-form">
+                            <div class="card-title" style="color:var(--bright);">📝 Rate Resolution</div>
+                            <p style="font-size:0.85rem;color:var(--mid);margin-bottom:1rem;">This complaint is marked as resolved. Please let us know how we did!</p>
+                            
+                            <div class="form-group" style="margin-bottom:1rem;">
+                                <label>Rating (1-5 Stars)</label>
+                                <select class="form-control" id="survey-rating" style="width:120px;">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5) Excellent</option>
+                                    <option value="4">⭐⭐⭐⭐ (4) Good</option>
+                                    <option value="3" selected>⭐⭐⭐ (3) Average</option>
+                                    <option value="2">⭐⭐ (2) Poor</option>
+                                    <option value="1">⭐ (1) Very Poor</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" style="margin-bottom:1rem;">
+                                <label>Feedback (Optional)</label>
+                                <textarea class="form-control" id="survey-feedback" rows="2" placeholder="Any additional comments?"></textarea>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-sm" onclick="submitSurvey('${c.complaint_id}')">Submit Survey</button>
+                        </div>
+                    `;
+                }
+            }
+        } else {
+            feedbackEl.style.display = 'block';
+            feedbackEl.innerHTML = `
+                <div class="alert alert-info" style="margin-top:1rem;">
+                    🔒 Want to read or reply to staff messages? Enter your PIN above and search again.
+                </div>
+            `;
+        }
+    }
+}
+
+async function sendStudentChat(id) {
+    const pin = document.getElementById('track-pin').value.trim();
+    const msg = document.getElementById('chat-input').value.trim();
+    if (!pin || !msg) return;
+
+    try {
+        const response = await fetch(`/api/complaints/track/${id}/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin, message: msg })
+        });
+        if (response.ok) {
+            trackComplaint(); // Refresh chat
+        } else {
+            showToast('Failed to send message', 'warn');
+        }
+    } catch (err) {
+        showToast('Connection error', 'warn');
+    }
+}
+
+async function submitSurvey(id) {
+    const pin = document.getElementById('track-pin').value.trim();
+    const rating = document.getElementById('survey-rating').value;
+    const feedback = document.getElementById('survey-feedback').value.trim();
+    
+    if (!pin) return;
+
+    try {
+        const response = await fetch(`/api/complaints/track/${id}/survey`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin, rating, feedback })
+        });
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+            showToast('Survey submitted successfully! Thank you.');
+            trackComplaint(); // Refresh UI to show submitted rating
+        } else {
+            showToast(data.error || 'Failed to submit survey', 'warn');
+        }
+    } catch (err) {
+        showToast('Connection error', 'warn');
+    }
+}
+// ══════════════════════════════════════════════
+// CHAR COUNT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Smart paste for tracking ID
+  const trackIdInput = document.getElementById('track-id');
+  if (trackIdInput) {
+    trackIdInput.addEventListener('paste', function(e) {
+      const pasteData = (e.clipboardData || window.clipboardData).getData('text');
+      if (!pasteData) return;
+      
+      const idMatch = pasteData.match(/HG-[a-zA-Z0-9\-]+/i);
+      const pinMatch = pasteData.match(/PIN:\s*([a-zA-Z0-9\-]+)/i);
+
+      if (idMatch) {
+        e.preventDefault();
+        this.value = idMatch[0].toUpperCase();
+        
+        if (pinMatch) {
+          const trackPinInput = document.getElementById('track-pin');
+          if (trackPinInput) trackPinInput.value = pinMatch[1];
+        }
+      }
+    });
+  }
+
+  const desc = document.getElementById('complaint-desc');
+  const cnt  = document.getElementById('char-count');
+  if (desc && cnt) {
+    desc.addEventListener('input', () => {
+      const n = desc.value.length;
+      cnt.textContent = n + ' / 1000';
+      if (n > 900) cnt.style.color = 'var(--red)';
+      else cnt.style.color = 'var(--muted)';
+      if (n > 1000) desc.value = desc.value.slice(0, 1000);
+    });
+  }
+});
+function handleHash() {
+  if (window.location.hash === '#track') {
+    showPage('track');
+  }
+}
+window.addEventListener('hashchange', handleHash);
+handleHash(); // run on initial load
+</script>
+</body>
+</html>
